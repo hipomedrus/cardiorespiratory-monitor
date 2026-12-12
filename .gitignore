@@ -1,0 +1,6 @@
+/build/
+/firmware/build/
+*.kicad_prl
+*.lck
+*-backups/
+.DS_Store

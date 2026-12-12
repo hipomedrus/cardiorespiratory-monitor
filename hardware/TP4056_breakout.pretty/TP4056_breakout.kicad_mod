@@ -1,0 +1,316 @@
+(footprint "TP4056_breakout"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "J501"
+		(at 0.05 -10.5 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "855b37b3-151b-4678-9df8-6209089b75bf")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+		)
+	)
+	(property "Value" "TP4056 Breakout"
+		(at 1.15 11.05 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(uuid "8967a837-073a-4597-befa-0bc6c5bb6fc9")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" "https://www.alldatasheet.com/datasheet-pdf/pdf/1132405/ASIC/TP4056.html"
+		(at 0.425 0.425 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3dc8357d-55db-401d-ab19-6fc78a855d56")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" "TP4056 charger protection module lithium"
+		(at 0.425 0.425 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "c1a0dbbc-7601-4f80-8c9b-b05c51e778b5")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(sheetname "/")
+	(sheetfile "CardiorespiratoryMonitor_PCB_RevB.kicad_sch")
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -12.6 -8.9)
+		(end -12.6 -6.8)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "bc6eda59-5f23-4a73-a9ca-6530e8ea2c15")
+	)
+	(fp_line
+		(start -12.6 -8.9)
+		(end -12.6 -4.85)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "81a848ae-431d-4c55-833e-29bae2f371a1")
+	)
+	(fp_line
+		(start -12.6 -8.9)
+		(end 14.7 -8.9)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "df134adb-022a-4c3a-aa4e-f9019c5ed55b")
+	)
+	(fp_line
+		(start -12.6 8.9)
+		(end -12.6 4.85)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "54521d3c-68c0-475d-9204-7677f9c3c100")
+	)
+	(fp_line
+		(start -12.6 8.9)
+		(end 14.7 8.9)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "34745afc-4434-4f27-b038-2c26f96c188b")
+	)
+	(fp_line
+		(start 12.9 -6)
+		(end 12.9 6)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "2d797217-d30c-42df-b54d-29c8cf3ec4ca")
+	)
+	(fp_line
+		(start 14.7 -8.9)
+		(end 14.7 -6)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "837fe1fd-69e9-4a79-addd-6aa8bed1662e")
+	)
+	(fp_line
+		(start 14.7 -6)
+		(end 12.9 -6)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "ec96c89c-8987-46ab-b487-db3f401571bf")
+	)
+	(fp_line
+		(start 14.7 6)
+		(end 12.9 6)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "b5b2b79c-9035-4c84-8733-a7c87c04b5e6")
+	)
+	(fp_line
+		(start 14.7 8.9)
+		(end 14.7 6)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "83b8921e-ddf8-41a7-bd7e-cc501cac3a10")
+	)
+	(fp_rect
+		(start -13.4 -4.85)
+		(end -7.2 4.85)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "b0d6f7c3-bb14-4ae2-8eb2-4ee83296c67a")
+	)
+	(fp_text user "USB"
+		(at -10.8 0 270)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "86e557ee-3735-490f-ba57-362fdbb744eb")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_text user "IN+"
+		(at -9.3 -7.15 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "5f98f9ef-842a-48e2-a14f-5ea05bfdd34e")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+				(bold yes)
+			)
+			(justify left)
+		)
+	)
+	(fp_text user "IN-"
+		(at -9.3 7.15 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "e4f9b62e-9a5f-4c26-8f8d-b15967b73584")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+				(bold yes)
+			)
+			(justify left)
+		)
+	)
+	(fp_text user "OUT+"
+		(at 9.6 -7.15 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "d6b60a6d-522d-4e8f-9adb-973d1c0cab06")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+				(bold yes)
+			)
+			(justify right)
+		)
+	)
+	(fp_text user "OUT-"
+		(at 9.6 7.15 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "9397a052-3b0c-4547-a2e4-50181be04152")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+				(bold yes)
+			)
+			(justify right)
+		)
+	)
+	(fp_text user "B-"
+		(at 11.15 2.65 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "7ab5c453-c591-4a06-86c8-a81e24a28aa6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+				(bold yes)
+			)
+			(justify bottom)
+		)
+	)
+	(fp_text user "B+"
+		(at 11.175 -2.65 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "68f3efaa-060f-4fff-9ca2-25d50df8c018")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+				(bold yes)
+			)
+			(justify top)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at -10.85 -7.15)
+		(size 2.5 2.5)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "e8650134-cefc-4418-a3d5-6549fc8d14b4")
+	)
+	(pad "2" thru_hole rect
+		(at -10.85 7.15)
+		(size 2.5 2.5)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "c714de08-3d94-4bd0-b2ad-e27d5f137a43")
+	)
+	(pad "3" thru_hole rect
+		(at 11.15 -4.15)
+		(size 2.5 2.5)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "c8a75b86-37e0-4bc8-83e4-7d67211691c2")
+	)
+	(pad "4" thru_hole rect
+		(at 11.15 4.15)
+		(size 2.5 2.5)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "90e738f6-3786-497e-93c2-63b4adc7f703")
+	)
+	(pad "5" thru_hole rect
+		(at 11.15 -7.15)
+		(size 2.5 2.5)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "8c54d4d6-5a9f-47c3-b480-bbb56632f61b")
+	)
+	(pad "6" thru_hole rect
+		(at 11.15 7.15)
+		(size 2.5 2.5)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "aff7f2fe-1624-4374-bcec-2f40854dbeaa")
+	)
+	(embedded_fonts no)
+)

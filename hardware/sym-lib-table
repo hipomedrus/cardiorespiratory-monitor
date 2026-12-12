@@ -1,0 +1,7 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "ADS1292RIPBS") (type "KiCad") (uri "${KIPRJMOD}/Symbols/ADS1292RIPBS.kicad_sym") (options "") (descr ""))
+	(lib (name "Monitor_DK") (type "KiCad") (uri "${KIPRJMOD}/Symbols/Monitor_DK.kicad_sym") (options "") (descr ""))
+	(lib (name "Monitor_Interfaces") (type "KiCad") (uri "${KIPRJMOD}/Symbols/Monitor_Interfaces.kicad_sym") (options "") (descr ""))
+	(lib (name "TP4056_breakout") (type "KiCad") (uri "${KIPRJMOD}/Symbols/TP4056_breakout.kicad_sym") (options "") (descr ""))
+)
