@@ -1,0 +1,52 @@
+CardiorespiratoryMonitor PCB RevB
+JLCPCB yükleme ve montaj notları | 27 Kasım 2026
+
+JLCPCB klasöründeki Gerber ZIP dosyasını PCB alanına, BOM ve CPL CSV
+dosyalarını PCBA alanına yükleyin. Kart 120 × 80 mm, iki katmanlı FR-4,
+1.6 mm kalınlığında ve 1 oz dış bakırlıdır. Dizgi kapsamı üst yüzde
+37 SMD bileşendir. Economic PCBA ve Top Side seçenekleri bu kapsama
+uyar. Sipariş miktarına ve seçilen PCB özelliklerine göre teklifte
+Economic veya Standard seçeneğinin kullanılabilirliğini kontrol edin.
+
+RevA kart konturu ve mevcut delikler korundu. JLCPCB'nin sipariş
+ekranında takım deliklerini JLCPCB'nin eklemesi seçeneğini kullanın.
+Panel kenarı kullanılıyorsa takım deliklerinin panel kenarına
+yerleştirilmesini isteyin ve üretim önizlemesinde konumlarını inceleyin.
+
+BOM 15 farklı JLCPCB parça kodu içerir. Kodlar KiCad sembol ve ayak
+izlerindeki LCSC Part # alanında da kayıtlıdır. ADS1292R için TI'ın
+aynı PBS gövdesindeki makaralı ADS1292RIPBSR (C528635) seçildi.
+Parça kodları katalogdan kontrol edildi. Sipariş adetleri için
+güncel stok ve eşleştirme JLCPCB ekranında doğrulanmalıdır.
+
+CPL mm cinsindendir. X sağa, Y yukarı artar.
+Gerber, Excellon ve CPL kartın sol alt köşesini (0, 0) alır.
+U301 merkez koordinatı (93.000, 36.000) mm, KiCad dönüşü 180°.
+JLCPCB yerleşim önizlemesinde U301 pin 1 işaretini kartın üstten
+görünüşünde gövdenin sağ alt köşesiyle eşleştirin. Alt montaj
+çizimi kartın alt yüzünden bakışı gösterir.
+
+Elle_Montaj.csv modülleri, delikli parçaları ve ECG soketini listeler.
+J301, SparkFun'ın AD8232 v10 tasarımındaki JP2'ye (CONN-10353) göre
+tanımlıdır. Satın alınacak soketin kesin eşdeğeri ve fiziksel oturuşu
+teyit bekliyor. MAX30102 HW-605 ve TP4056 kartlarının RevA'daki modül
+varyantına, U501 ve SW501'in ise mevcut mekanik ayak izine uyduğunu
+numune üzerinden kontrol edin. 47 µF konumları için listede 5 mm
+bacak aralıklı Rubycon alüminyum elektrolitik alternatif yer alıyor.
+Test noktaları isteğe bağlı pin takılacak şekilde bırakıldı. D301 ve
+D302 RevA'daki DNP işaretini koruyor. Üst pasta katmanı yalnızca
+JLCPCB dizgisine girecek pedleri kapsar.
+
+DRC ve şema–PCB eşleşmesi 0 ihlal ve 0 bağlantısız pad ile sonuçlandı.
+ERC raporunda RevA'dan gelen 7 uyarı var. Bunlar tek pine bağlı
+TP4056 giriş etiketleri, aynı hatta birden çok isim, aynı adlı yerel
+ve global GND etiketleri ve iki kısa açık şema telidir. J201 sembolü
+karttaki 36 pede uyarlandı. Fiziksel pedi bulunmayan ve zaten açık
+işaretli 22 sembol pini çıkarıldı. Elektriksel bağlantılar korundu.
+
+JLCPCB kaynakları
+https://jlcpcb.com/help/article/how-to-generate-the-bom-and-centroid-file-from-kicad
+https://jlcpcb.com/capabilities/pcb-assembly-capabilities
+https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order
+https://jlcpcb.com/help/article/component-matching-guidelines-for-pcba-orders
+https://jlcpcb.com/partdetail/TexasInstruments-ADS1292RIPBSR/C528635

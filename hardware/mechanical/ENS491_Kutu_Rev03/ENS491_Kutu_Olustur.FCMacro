@@ -1,0 +1,456 @@
+"""Rebuild the enclosure and its print-oriented meshes from the companion JSON and DXF."""
+import FreeCAD as App
+import Import
+import MeshPart
+import Part
+
+import json
+import math
+import os
+import tempfile
+from pathlib import Path as NativePath
+
+V = App.Vector
+EPS = 0.04
+
+def configuration():
+    script = globals().get("__file__")
+    if script:
+        path = NativePath(script).resolve().with_name("ENS491_Kutu_Ayarlari.json")
+        if path.is_file():
+            return path
+    if App.GuiUp:
+        from PySide import QtWidgets
+
+        filename, _ = QtWidgets.QFileDialog.getOpenFileName(
+            None, "ENS491 kutu ayarları", "", "JSON (*.json)"
+        )
+        if filename:
+            return NativePath(filename)
+    raise FileNotFoundError("ENS491_Kutu_Ayarlari.json bulunamadı.")
+
+def polygon_wire(points):
+    vertices = [V(*p) for p in points]
+    return Part.makePolygon(vertices + vertices[:1])
+
+def rounded_wire(points, radii, z):
+    starts, ends, arcs = [], [], []
+    for i, (x, y) in enumerate(points):
+        p = V(x, y, z)
+        previous = V(*points[i - 1], z) - p
+        following = V(*points[(i + 1) % len(points)], z) - p
+        r = min(radii[i], previous.Length / 2, following.Length / 2)
+        if not r:
+            starts.append(p)
+            ends.append(p)
+            arcs.append(None)
+            continue
+        previous.normalize()
+        following.normalize()
+        a = p + previous*r
+        b = p + following*r
+        mid = p + (previous+following)*(r*(1-math.sqrt(0.5)))
+        starts.append(a)
+        ends.append(b)
+        arcs.append(Part.Arc(a, mid, b).toShape())
+    edges = []
+    for i, a in enumerate(starts):
+        if (a - ends[i-1]).Length > 1e-7:
+            edges.append(Part.makeLine(ends[i-1], a))
+        if arcs[i]:
+            edges.append(arcs[i])
+    return Part.Wire(edges)
+
+def profile(l, r, wing, front, back, wfront, wback, r_out, r_in, z=0):
+    points = [(l,front),(r,front),(r,wfront),(wing,wfront),
+              (wing,wback),(r,wback),(r,back),(l,back)]
+    return rounded_wire(points, [r_out,r_out,r_in,r_out,r_out,r_in,r_out,r_out], z)
+
+def rounded_rect(x, y, w, h, r, z):
+    x0,x1,y0,y1=x-w/2,x+w/2,y-h/2,y+h/2
+    return rounded_wire([(x0,y0),(x1,y0),(x1,y1),(x0,y1)],[r]*4,z)
+
+def extrude(wire,h):
+    return Part.Face(wire).extrude(V(0,0,h))
+
+def translate(shape,x=0,y=0,z=0):
+    copy = shape.copy()
+    copy.translate(V(x,y,z))
+    return copy
+
+def cylinder(diameter, height, x, y, z):
+    return Part.makeCylinder(diameter/2,height,V(x,y,z))
+
+def verify_solid(name,shape):
+    if shape.isNull() or not shape.isValid() or len(shape.Solids)!=1 or shape.Volume<=0:
+        raise ValueError(f"{name}: geçerli, tek parça katı oluşturulamadı.")
+    return shape
+
+def fmt_bounds(shape):
+    b=shape.BoundBox
+    return " × ".join(f"{d:.2f}" for d in (b.XLength,b.YLength,b.ZLength))
+
+def save_mesh(path,shape):
+    ready = translate(shape,-shape.BoundBox.XMin,-shape.BoundBox.YMin,-shape.BoundBox.ZMin)
+    mesh = MeshPart.meshFromShape(Shape=ready, LinearDeflection=0.07,
+                                  AngularDeflection=0.14, Relative=False)
+    if not mesh.isSolid():
+        raise ValueError(f"{path.name}: baskı ağı kapalı değil.")
+    mesh.write(str(path))
+    return mesh.CountFacets
+
+def inverted(shape):
+    copy=shape.copy()
+    copy.rotate(V(0,0,0),V(1,0,0),180)
+    return copy
+
+def classify_dxf(path, report):
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    doc=App.newDocument("ENS491_DXF_Read")
+    try:
+        info=Import.readDXF(str(path),doc.Name,False)
+        doc.recompute()
+        if info["fileUnits"]!="Millimeters" or not math.isclose(info["finalScalingFactor"],1):
+            raise ValueError("DXF, milimetre ve 1:1 ölçekte olmalı.")
+        parts=[ob.Shape for ob in doc.Objects if hasattr(ob,"Shape") and not ob.Shape.isNull()]
+        boards=sorted((w.copy() for s in parts for w in s.Wires),key=lambda w:w.BoundBox.XLength)
+        if len(boards)!=2:
+            raise ValueError("DXF içinde iki kapalı kart konturu bekleniyor.")
+        if not all(w.isClosed() for w in boards):
+            raise ValueError("DXF kart konturu açık.")
+        circles=[]
+        for s in parts:
+            if not s.Wires:
+                for e in s.Edges:
+                    curve=e.Curve
+                    if isinstance(curve,Part.Circle) and abs(curve.Radius-1.6)<.03:
+                        center=curve.Location if hasattr(curve,"Location") else curve.Center
+                        circles.append((center.x,center.y))
+        if len(circles)!=7:
+            raise ValueError("DXF içinde yedi DK montaj deliği bekleniyor.")
+        report.append(f"DXF / {info['fileUnits']} / ölçek {info['finalScalingFactor']:.0f}")
+        return boards, {f"H{i+1}":point for i,point in enumerate(sorted(circles))}
+    finally:
+        App.closeDocument(doc.Name)
+
+def throat(c):
+    l,r,w=c["left"],c["shield_right"],c["wing_right"]
+    f,b,fw,bw=c["front"],c["back"],c["wing_front"],c["wing_back"]
+    t=c["wall"]
+    rad=c["corner_radius"]
+    outside=profile(l,r,w,f,b,fw,bw,rad,.35)
+    inside=profile(l+t,r-t,w-t,f+t,b-t,fw+t,bw-t,max(1.5,rad-t),.7)
+    if not Part.Face(outside).isValid() or not Part.Face(inside).isValid():
+        raise ValueError("Taban konturu için ayarları kontrol edin.")
+    return outside,inside
+
+def rail_location(c, face):
+    if face in ("front","wing_front"):
+        return c[face], V(1,0,0), V(0,1,0)
+    if face=="back":
+        return c[face], V(1,0,0), V(0,-1,0)
+    if face=="left":
+        return c[face], V(0,1,0), V(1,0,0)
+    raise ValueError(f"Tanımsız kutu kenarı: {face}")
+
+def place_plate(part, surface, along):
+    # Local X follows the edge, local Y follows case Z. Local Z faces the print bed.
+    vertical=V(0,0,1)
+    normal=along.cross(vertical)
+    if along.x:
+        origin=V(0,surface,0)
+    else:
+        origin=V(surface,0,0)
+    rotation=App.Rotation(along,vertical,normal,"XYZ")
+    copy=part.copy()
+    copy.Placement=App.Placement(origin,rotation).multiply(copy.Placement)
+    return copy
+
+def side_insert(c, rail, spec):
+    seam=c["lid_seam"]
+    width=spec["rail_width"]
+    origin=spec["rail_center"]
+    flange=rail["flange"]
+    track=rail["track_depth"]
+    lip=rail["front_lip"]
+    gap=rail["fit_gap"]
+    lo=rail["bottom"]
+    h=seam-lo
+    full=width+2*flange
+    if c["wall"]-lip-track<.55:
+        raise ValueError("Rayın arka dudağı en az 0,55 mm olmalı.")
+    surface,along,inward=rail_location(c,spec["face"])
+    depth_sign=along.cross(V(0,0,1)).dot(inward)
+    def extent(d,h):
+        start=d if depth_sign>0 else -d-h
+        return start,start+h
+    def cutter(w,start_z,end_z,d,thickness):
+        a,_=extent(d,thickness)
+        return Part.makeBox(w,end_z-start_z,thickness,V(origin-w/2,start_z,a))
+
+    opening=cutter(width,lo,seam+EPS,-EPS,c["wall"]+2*EPS)
+    pocket=cutter(full,lo,seam+EPS,lip,track)
+    notch=place_plate(opening.fuse(pocket),surface,along)
+    nominal_t=track-2*gap
+    panel=Part.makeBox(full-2*gap,h-2*gap,nominal_t,V(origin-full/2+gap,lo+gap,0))
+    x=spec["center"]
+    z=c["dk_underside"]+spec["z_from_dk"]
+    dx=(spec.get("diameter") or spec.get("width"))/2
+    dz=(spec.get("diameter") or spec.get("height"))/2
+    if (x-dx < origin-width/2+.25 or x+dx > origin+width/2-.25 or
+            z-dz < lo+2 or z+dz > seam-2):
+        raise ValueError(f"{spec['id']}: açıklığın kenarı ray boğazına taşıyor.")
+    if "diameter" in spec:
+        hole=cylinder(spec["diameter"],nominal_t+2*EPS,x,z,-EPS)
+    else:
+        hole=extrude(rounded_rect(x,z,spec["width"],spec["height"],spec["radius"],-EPS),nominal_t+2*EPS)
+    perforated=panel.cut(hole).removeSplitter()
+    d0,_=extent(lip+gap,nominal_t)
+    installed=place_plate(translate(perforated,z=d0),surface,along)
+    return notch,perforated,installed,panel
+
+def top_panel(spec,z):
+    x,y=spec["x"],spec["y"]
+    w,h=spec["panel_width"],spec["panel_height"]
+    a,b=w/2,h/2
+    small=2
+    k=spec["corner_clip"]
+    corners=(
+        [(-a,-b+small),(-a+small,-b),(a-small,-b),(a,-b+small),
+         (a,b-k),(a-k,b),(-a+small,b),(-a,b-small)]
+        if spec["clip_corner"]=="NE" else
+        [(-a,-b+k),(-a+k,-b),(a-small,-b),(a,-b+small),
+         (a,b-small),(a-small,b),(-a+small,b),(-a,b-small)]
+    )
+    t=spec["thickness"]
+    face=Part.Face(polygon_wire([(x+u,y+v,z) for u,v in corners]))
+    panel=face.extrude(V(0,0,t))
+    ports=[]
+    slot_r=spec["slot_width"]/2
+    for dy in [-spec["screw_pitch"]/2, spec["screw_pitch"]/2]:
+        pp=y+dy
+        slot=rounded_rect(x,pp,spec["slot_length"],spec["slot_width"],slot_r,z-EPS)
+        panel=panel.cut(extrude(slot,t+2*EPS))
+        ports.append((x,pp))
+    ox,oy=x+spec["opening_dx"],y+spec["opening_dy"]
+    ow,oh,rr=spec["opening_width"],spec["opening_height"],spec["opening_radius"]
+    cut=spec["flare_per_side"]
+    bottom=rounded_rect(ox,oy,ow,oh,rr,z-EPS)
+    top=rounded_rect(ox,oy,ow+2*cut,oh+2*cut,rr+cut,z+t+EPS)
+    # Ruled faces produce a predictable ramp and retain the straight port edges.
+    cutout=Part.makeLoft([bottom,top],True,True)
+    panel=panel.cut(cutout).removeSplitter()
+    panel=verify_solid(spec["id"],panel)
+    # A port must leave material between itself, the outer edge, and both slots.
+    aperture=Part.Face(translate(top,z=-t-EPS))
+    shell_hole=Part.Face(translate(bottom,z=EPS))
+    if face.cut(aperture).Area > face.Area-aperture.Area+0.03:
+        raise ValueError(f"{spec['id']}: üst açıklık çerçeve dışına taşıyor.")
+    return panel,ports,face,shell_hole
+
+def shape_feature(group,name,label,shape,color,visible=True):
+    ob=group.Document.addObject("Part::Feature",name)
+    ob.Label=label
+    ob.Shape=shape
+    group.addObject(ob)
+    if App.GuiUp:
+        ob.ViewObject.ShapeColor=color
+        ob.ViewObject.LineColor=(0.19,0.24,0.29)
+        ob.ViewObject.DisplayMode="Flat Lines"
+        ob.Visibility=visible
+    return ob
+
+def setting_camera(doc):
+    if App.GuiUp:
+        import FreeCADGui as Gui
+        view=Gui.activeDocument().activeView()
+        view.viewAxonometric()
+        view.fitAll()
+
+def no_overlap(a,b,text):
+    common=a.common(b)
+    if not common.isNull() and common.Volume>0.035:
+        raise ValueError(f"{text} ({common.Volume:.3f} mm³ kesişim).")
+
+def build(config):
+    settings=json.loads(config.read_text(encoding="utf8"))
+    c=settings["case"]
+    root=config.parent
+    meshes=root/"STL"
+    meshes.mkdir(exist_ok=True)
+    report=[]
+    boards, mounting=classify_dxf((root/settings["dxf"]).resolve(),report)
+    exterior,interior=throat(c)
+    seam=c["lid_seam"]
+    deck=seam+c["roof"]
+    floor=c["floor"]
+    dku=c["dk_underside"]
+    tray=extrude(exterior,seam).cut(extrude(translate(interior,z=floor),seam))
+    shield=extrude(translate(boards[0],z=c["shield_underside"]),1.6)
+    dk=extrude(translate(boards[1],z=dku),1.6)
+    pcb_fit=Part.Face(interior)
+    for board in boards:
+        clearance=Part.Face(board).cut(pcb_fit)
+        if clearance.Area>0.02:
+            raise ValueError("DXF kart konturu iç duvarı aşıyor.")
+    report.append("İki DXF kart konturu iç hacmin içinde.")
+    # The cell holder protrusion and optional battery bay use drawing datums.
+    holder=cylinder(22,5.5,13.3,54.13,dku-5.5).fuse(Part.makeBox(13.3,30.6,5.5,V(6.65,38.83,dku-5.5)))
+    battery=Part.makeBox(52,34,7.5,V(15.2,88.6,floor+1))
+    battery_bay=Part.makeBox(54,35.2,10,V(14,88,floor))
+    battery_leads=Part.makeBox(9,10,10,V(68,93,floor))
+    # Low stops establish an open-ended bay, with the lead end toward +X.
+    for x,y,w,h in [(12.4,91,1.6,7),(12.4,112,1.6,7),
+                     (17,86.4,9,1.6),(57,86.4,9,1.6),
+                     (17,123.2,9,1.0),(57,123.2,9,1.0)]:
+        tray=tray.fuse(Part.makeBox(w,h,3+EPS,V(x,y,floor-EPS)))
+    # Reserve the cable bend between the PCB reference edge X=0 and the left wall.
+    allowance=c["ext_supply_clearance"]
+    wire_bay=Part.makeBox(allowance,19,18,V(-allowance,34,dku+1.6))
+    cover=extrude(translate(exterior,z=seam),c["roof"])
+
+    # Create the straight track from floor to seam before checking the installed plates.
+    all_side=[]
+    for spec in settings["side_ports"]:
+        cut,printed,installed,blank=side_insert(c,settings["rail"],spec)
+        tray=tray.cut(cut)
+        all_side.append((spec["id"],printed,installed,blank))
+
+    support_top=c["shield_underside"]-c["shield_support_gap"]
+    for x,y in c["shield_supports"]:
+        h=support_top-floor+EPS
+        support=Part.makeCone(4.0,2.55,h,V(x,y,floor-EPS))
+        tray=tray.fuse(support)
+    d_h=dku-floor+EPS
+    for hole in c["dk_mount_holes"]:
+        x,y=mounting[hole]
+        boss=Part.makeCone(4.3,3.1,d_h,V(x,y,floor-EPS))
+        tray=tray.fuse(boss).cut(cylinder(2.05,d_h-.70,x,y,floor+.85))
+
+    for x,y in c["lid_screws"]:
+        boss=cylinder(6.7,seam-floor+EPS,x,y,floor-EPS)
+        tray=tray.fuse(boss)
+        tray=tray.cut(cylinder(2.55,7+EPS,x,y,seam-7))
+        cover=cover.cut(cylinder(3.35,c["roof"]+2*EPS,x,y,seam-EPS))
+        # 90-degree countersink in the top face for a flush lid screw.
+        cover=cover.cut(Part.makeCone(3.35/2,6.35/2,1.5+EPS,V(x,y,deck-1.5)))
+
+    for x,y,w,h in [(38,-3.10,12,1.2),(c["left"]+4.4,83,1.2,11),
+                    (33,123.1,10,1.3),(142.05,52,1.25,14)]:
+        tongue=extrude(rounded_rect(x,y,w,h,.43,seam-1.55),1.55+EPS)
+        cover=cover.fuse(tongue)
+
+    all_top=[]
+    for spec in settings["top_panels"]:
+        x,y=spec["x"],spec["y"]
+        well=rounded_rect(x,y,spec["well_width"],spec["well_height"],spec["well_radius"],seam-EPS)
+        cover=cover.cut(extrude(well,c["roof"]+2*EPS))
+        panel,ports,face,aperture=top_panel(spec,deck)
+        for px,py in ports:
+            cover=cover.fuse(cylinder(6,2.15,px,py,seam-2.1))
+            cover=cover.cut(cylinder(2.05,c["roof"]+2.1+2*EPS,px,py,seam-2.1-EPS))
+        outline_at_deck=Part.Face(translate(well,z=deck-seam+EPS))
+        for dx in (-spec["slide_x"],spec["slide_x"]):
+            if outline_at_deck.cut(translate(face,x=dx)).Area>0.02:
+                raise ValueError(f"{spec['id']}: kaydırmada kapak penceresi örtülmüyor.")
+            if translate(aperture,x=dx).cut(outline_at_deck).Area>0.02:
+                raise ValueError(f"{spec['id']}: kaydırmada kapak deliği kesiti daraltıyor.")
+        all_top.append((spec["id"],panel,spec["slide_x"]))
+
+    tray=verify_solid("Taban",tray.removeSplitter())
+    cover=verify_solid("Üst kapak",cover.removeSplitter())
+    no_overlap(tray,cover,"Kapak tabana giriyor")
+    for occupied in (battery_bay,battery_leads):
+        for obstacle in (tray,cover,dk,shield,holder,wire_bay):
+            no_overlap(obstacle,occupied,"LiPo veya kablo boşluğu")
+    report.append("LiPo 52 × 34 × 7,5 mm; yuva 54 × 35,2 × 10 mm; +X uçta kablo payı.")
+    no_overlap(tray,wire_bay,"EXT SUPPLY kablo hacmi tabanla çakışıyor")
+    no_overlap(cover,wire_bay,"EXT SUPPLY kablo hacmi kapakla çakışıyor")
+    report.append(f"EXT SUPPLY: PCB sol kenarından iç duvara {allowance:g} mm net pay.")
+
+    for label, board in [("Özel PCB",shield),("DK",dk),("CR2032",holder),("LiPo ayrılan hacim",battery)]:
+        no_overlap(tray,board,f"Taban, {label} ile")
+        no_overlap(cover,board,f"Kapak, {label} ile")
+    # Nominal installed gaps are tested after all supports and screws are added.
+    for label, ready, use, blank in all_side:
+        verify_solid(label,ready)
+        for raise_z in (0.0,8.0,16.0,24.0,32.0):
+            no_overlap(tray,translate(use,z=raise_z),f"{label} rayda {raise_z:g} mm")
+        no_overlap(cover,use,f"{label} kapakta")
+        for board_label, board in [("özel PCB",shield),("DK",dk),("CR2032",holder)]:
+            no_overlap(use,board,f"{label}, {board_label} ile")
+        verify_solid(label+" blank",blank)
+    for name, panel, movement in all_top:
+        verify_solid(name,panel)
+        no_overlap(cover,panel,f"{name} paneli ile kapak")
+        for name2,panel2,movement2 in all_top:
+            if name2>name:
+                for amount in (-movement,movement):
+                    for amount2 in (-movement2,movement2):
+                        no_overlap(translate(panel,x=amount),translate(panel2,x=amount2),
+                                   f"{name} / {name2} ayar sınırları")
+    report.append("Taban, kapak, kartlar, destekler ve paneller nominal montaj konumlarında kontrol edildi.")
+    report.append(f"Plastik dış zarf: {fmt_bounds(Part.makeCompound([tray,cover]+[p for _,p,_ in all_top]))} mm")
+    report.append("")
+
+    doc=App.newDocument("ENS491_Kutu_Rev03")
+    doc.Label="ENS491 / 617 · Parametrik dış kutu · Rev03"
+    enclosure=doc.addObject("App::DocumentObjectGroup","Enclosure")
+    enclosure.Label="01   Taban ve kapak"
+    modules=doc.addObject("App::DocumentObjectGroup","Panels")
+    modules.Label="02   Değiştirilebilir açıklık parçaları"
+    reference=doc.addObject("App::DocumentObjectGroup","Reference")
+    reference.Label="03   DXF kartları ve yerleşim hacimleri"
+    main_color=(.16,.24,.31)
+    upper_color=(.62,.72,.74)
+    detail_color=(.16,.60,.58)
+    shape_feature(enclosure,"Base","Taban | DK destekli",tray,main_color)
+    shape_feature(enclosure,"Cover","Kapak | gömme vida başı",cover,upper_color)
+    print_parts=[
+        ("01_Taban",tray),
+        ("02_Ust_Kapak",inverted(cover)),
+    ]
+    for i,(name,part,use,_) in enumerate(all_side,3):
+        shape_feature(modules,name,name.replace("_"," ")+" | raylı plaka",use,detail_color)
+        print_parts.append((f"{i:02}_{name}_Rayli_Panel",part))
+    for i,(name,part,_) in enumerate(all_top,7):
+        shape_feature(modules,name,name+" | kaydırmalı çerçeve",part,detail_color)
+        print_parts.append((f"{i:02}_{name}_Cercevesi",part))
+    shape_feature(reference,"Shield","Özel PCB | RevA/B nominal",shield,(.20,.53,.35),False)
+    shape_feature(reference,"DK","nRF52840 DK | DXF nominal",dk,(.15,.37,.69),False)
+    shape_feature(reference,"Cell","CR2032 tutucusu | referans hacim",holder,(.65,.68,.72),False)
+    shape_feature(reference,"Battery","LiPo | 52 × 34 × 7,5",battery,(.80,.57,.28),False)
+    shape_feature(reference,"WireBend","EXT SUPPLY | jumper bükülme hacmi",wire_bay,(.87,.52,.19),False)
+    shape_feature(reference,"BatteryLeads","LiPo | kablo çıkış hacmi",battery_leads,(.83,.62,.34),False)
+    if App.GuiUp:
+        reference.Visibility=False
+    doc.recompute()
+    setting_camera(doc)
+    masks={}
+    for spec, (_,_,_,blank) in zip(settings["side_ports"],all_side):
+        masks.setdefault(spec["rail_width"],blank)
+    for i,(width,shape) in enumerate(sorted(masks.items()),9):
+        print_parts.append((f"{i:02}_Kor_Panel_{width:g}mm",shape))
+    with tempfile.TemporaryDirectory(dir=root, prefix=".baski-") as staged:
+        stage=NativePath(staged)
+        for name,shape in print_parts:
+            facets=save_mesh(stage/(name+".stl"),shape)
+            report.append(f"{name}: {fmt_bounds(shape)} mm | kapalı STL | {facets} üçgen")
+        doc.saveAs(str(root/"ENS491_Dis_Kutu_Rev03.FCStd"))
+        for path in sorted(stage.glob("*.stl")):
+            path.replace(meshes/path.name)
+    # This JSON is optional and lets a downstream renderer use the solved assembly.
+    if os.environ.get("ENS491_EXPORT_MESHES"):
+        shape_list=[("base",tray),("lid",cover)]+[(n,s) for n,_,s,_ in all_side]+[(n,s) for n,s,_ in all_top]
+        shape_list += [("shield",shield),("dk",dk),("cell",holder)]
+        tess={}
+        for name,shape in shape_list:
+            vertices,faces=shape.tessellate(.085)
+            tess[name]=dict(vertices=[[v.x,v.y,v.z] for v in vertices],faces=faces)
+        NativePath(os.environ["ENS491_EXPORT_MESHES"]).write_text(json.dumps(tess))
+    (root/"Dogrulama.txt").write_text("\n".join(report)+"\n",encoding="utf8")
+    App.Console.PrintMessage("\n".join(report)+"\n")
+    return doc
+
+build(configuration())

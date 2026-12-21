@@ -261,7 +261,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": "A.3"
+      "sch_revision": "B"
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -744,10 +744,6 @@
     [
       "026a4948-08bd-49bc-9f7f-a6ea19c91880",
       "CardiorespiratoryMonitor_PCB_RevB"
-    ],
-    [
-      "2b146d45-a8be-4922-b190-de49d720cd49",
-      "ADS1292R_PROTOTYPE_ADAPTER"
     ]
   ],
   "text_variables": {},

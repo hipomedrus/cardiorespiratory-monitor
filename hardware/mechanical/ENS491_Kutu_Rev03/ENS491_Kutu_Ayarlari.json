@@ -1,0 +1,162 @@
+{
+  "dxf": "../ENS491_Kart_Grubu_XY_Rev01.dxf",
+  "case": {
+    "left": -19.2,
+    "shield_right": 84.2,
+    "wing_right": 146.6,
+    "front": -7.5,
+    "back": 127.5,
+    "wing_front": 15.2,
+    "wing_back": 92.9,
+    "wall": 3.2,
+    "floor": 2.8,
+    "lid_seam": 39.2,
+    "roof": 2.8,
+    "corner_radius": 5.0,
+    "dk_underside": 10.0,
+    "shield_underside": 21.6,
+    "shield_support_gap": 0.5,
+    "dk_mount_holes": [
+      "H1",
+      "H2",
+      "H5",
+      "H6"
+    ],
+    "shield_supports": [
+      [
+        6.0,
+        108.0
+      ],
+      [
+        74.0,
+        108.0
+      ],
+      [
+        72.0,
+        11.0
+      ]
+    ],
+    "lid_screws": [
+      [
+        -15.5,
+        12.0
+      ],
+      [
+        -15.5,
+        108.0
+      ],
+      [
+        76.0,
+        -3.8
+      ],
+      [
+        76.0,
+        123.8
+      ],
+      [
+        109.0,
+        89.5
+      ]
+    ],
+    "ext_supply_clearance": 16.0
+  },
+  "rail": {
+    "bottom": 5.0,
+    "flange": 2.8,
+    "front_lip": 0.85,
+    "track_depth": 1.65,
+    "fit_gap": 0.22
+  },
+  "side_ports": [
+    {
+      "id": "Sarj_USBC",
+      "face": "front",
+      "rail_center": 14.0,
+      "rail_width": 24.0,
+      "center": 14.0,
+      "z_from_dk": 15.2,
+      "width": 18.0,
+      "height": 10.0,
+      "radius": 2.5
+    },
+    {
+      "id": "ECG",
+      "face": "back",
+      "rail_center": 56.0,
+      "rail_width": 24.0,
+      "center": 56.0,
+      "z_from_dk": 16.3,
+      "diameter": 12.5
+    },
+    {
+      "id": "DK_J2",
+      "face": "left",
+      "rail_center": 54.13,
+      "rail_width": 24.0,
+      "center": 54.13,
+      "z_from_dk": 3.0,
+      "width": 16.5,
+      "height": 9.0,
+      "radius": 2.2
+    },
+    {
+      "id": "DK_J3",
+      "face": "wing_front",
+      "rail_center": 97.9,
+      "rail_width": 26.0,
+      "center": 92.5,
+      "z_from_dk": 2.8,
+      "width": 14.4,
+      "height": 8.6,
+      "radius": 2.2
+    }
+  ],
+  "top_panels": [
+    {
+      "id": "Rocker",
+      "x": 35.0,
+      "y": 18.0,
+      "well_width": 25.0,
+      "well_height": 29.0,
+      "well_radius": 4.0,
+      "panel_width": 34.0,
+      "panel_height": 41.0,
+      "corner_clip": 10.0,
+      "clip_corner": "NE",
+      "screw_pitch": 35.4,
+      "slot_length": 7.0,
+      "slot_width": 2.8,
+      "slide_x": 2.0,
+      "opening_dx": 0.0,
+      "opening_dy": 0.0,
+      "opening_width": 17.5,
+      "opening_height": 22.5,
+      "opening_radius": 2.0,
+      "flare_per_side": 2.4,
+      "thickness": 2.6
+    },
+    {
+      "id": "PPG",
+      "x": 63.92,
+      "y": 49.06,
+      "well_width": 24.0,
+      "well_height": 28.0,
+      "well_radius": 4.0,
+      "panel_width": 33.0,
+      "panel_height": 41.0,
+      "corner_clip": 10.0,
+      "clip_corner": "SW",
+      "screw_pitch": 35.4,
+      "slot_length": 7.0,
+      "slot_width": 2.8,
+      "slide_x": 2.0,
+      "opening_dx": 0.0,
+      "opening_dy": 0.0,
+      "opening_width": 17.0,
+      "opening_height": 23.0,
+      "opening_radius": 2.7,
+      "flare_per_side": 2.4,
+      "thickness": 2.6
+    }
+  ]
+}

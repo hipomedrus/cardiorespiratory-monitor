@@ -1,0 +1,12 @@
+Referans,Adet,Montaj,Üretici,Parça,Montaj Notu,Kaynak
+"C401,C501,C503",3,Elle,Rubycon,35YXJ47MTA5X11,"47 uF, 35 V, radyal, D5 mm, 5 mm şekillendirilmiş bacak aralığı. Alüminyum elektrolitik alternatif. Pin 1 pozitif.",https://www.digikey.at/en/products/detail/rubycon/35YXJ47MTA5X11/22255306
+J201,1,Elle,Nordic Semiconductor,nRF52840-DK (PCA10056 v3.0.3),"Alt yüz, RevA ile aynı shield ve eşleşen P1–P4 2.54 mm bağlantıları.",https://docs.nordicsemi.com/r/bundle/ug_gsg_ses/page/ug/gsg/chips_and_sds.html
+J202,1,Elle,Samtec,TSW-102-07-G-S,Dikey 1x02 2.54 mm erkek header. Besleme kablosunun pin 2 ucu GND.,https://www.samtec.com/products/tsw
+J301,1,"Elle, fiziksel eşleşme bekliyor",SparkFun,"CONN-10353 (SparkFun AD8232 v10 JP2)","RevA DRAFT land pattern. 7 mm kılavuz delik aralığını ve TRS temaslarını gerçek soketle doğrula. Pad 1 Sleeve/RA, 2 Ring/LA, 3 Tip/RL.",https://github.com/sparkfun/AD8232_Heart_Rate_Monitor/blob/master/Hardware/AD8232_Heart_Rate_Monitor.brd
+J401,1,Elle,,"HW-605 MAX30102, 2x4","Projedeki HW-605 varyantı. 2.54 mm pin aralığı, 10.16 mm sıra aralığı. Pad 1/8 GND, 4 INT, 5 VIN, 6 SDA, 7 SCL.",
+J501,1,Elle,,"TP4056 korumalı 6 bağlantılı breakout, RevA varyantı","RevA modülüyle aynı delik dizilimini ve IN/BAT/OUT sırasını kullan. Pin 1/2 IN, 3/4 BAT, 5/6 OUT.",
+J502,1,Elle,JST,B3B-XH-A(LF)(SN),"XH 1x03 2.50 mm. Batarya uçlarını pin 1 B-, pin 2 DATA, pin 3 B+ sırasına göre kontrol et.",https://jlcpcb.com/partdetail/Jst-B3B_XH_A_LF_SN/C144394
+SW501,1,Elle,,KCD1-11-2P,Projede kullanılan iki uçlu aç/kapa anahtarı. Uç aralığı 5 mm.,
+U501,1,Elle,Boardoza,TPS63030 Buck-Boost Converter Breakout Board,Projede kullanılan 40x20 mm sürüm ve dört güç pedi. Çıkış 3.3 V olarak ayarlanmalı.,https://products.boardoza.com/product/boardoza-tps63030-buck-boost-converter-breakout-board
+"TP301,TP302,TP303,TP501,TP502,TP503,TP601,TP602,TP603,TP604,TP605,TP606",12,İsteğe bağlı,Samtec,TSW-101-07-G-S,Test için PTH pad kullanılabilir. Erkek 1x01 2.54 mm pin gerekirse elle takılır.,https://www.samtec.com/products/tsw
+"D301,D302",2,DNP,,,RevA DNP seçimi korundu.,
