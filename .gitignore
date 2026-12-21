@@ -4,3 +4,8 @@
 *.lck
 *-backups/
 .DS_Store
+/firmware/build_dual/
+/.venv/
+/captures/
+__pycache__/
+*.pyc

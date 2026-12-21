@@ -1,0 +1,17 @@
+DXF / Millimeters / ölçek 1
+İki DXF kart konturu iç hacmin içinde.
+LiPo 52 × 34 × 7,5 mm; yuva 54 × 35,2 × 10 mm; +X uçta kablo payı.
+EXT SUPPLY: PCB sol kenarından iç duvara 16 mm net pay.
+Taban, kapak, kartlar, destekler ve paneller nominal montaj konumlarında kontrol edildi.
+Plastik dış zarf: 165.80 × 135.00 × 44.60 mm
+
+01_Taban: 165.80 × 135.00 × 39.20 mm | kapalı STL | 13374 üçgen
+02_Ust_Kapak: 165.80 × 135.00 × 4.90 mm | kapalı STL | 10038 üçgen
+03_Sarj_USBC_Rayli_Panel: 29.16 × 33.76 × 1.21 mm | kapalı STL | 400 üçgen
+04_ECG_Rayli_Panel: 29.16 × 33.76 × 1.21 mm | kapalı STL | 376 üçgen
+05_DK_J2_Rayli_Panel: 29.16 × 33.76 × 1.21 mm | kapalı STL | 400 üçgen
+06_DK_J3_Rayli_Panel: 31.16 × 33.76 × 1.21 mm | kapalı STL | 400 üçgen
+07_Rocker_Cercevesi: 34.00 × 41.00 × 2.60 mm | kapalı STL | 1440 üçgen
+08_PPG_Cercevesi: 33.00 × 41.00 × 2.60 mm | kapalı STL | 1440 üçgen
+09_Kor_Panel_24mm: 29.16 × 33.76 × 1.21 mm | kapalı STL | 12 üçgen
+10_Kor_Panel_26mm: 31.16 × 33.76 × 1.21 mm | kapalı STL | 12 üçgen
